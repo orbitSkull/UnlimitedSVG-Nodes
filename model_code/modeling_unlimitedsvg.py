@@ -307,6 +307,95 @@ class UnlimitedSVGConfig(DeepseekV2Config):
     attention_bias = False
     hidden_act = "silu"
 
+    # Defaults for every attribute the architecture reads.  With
+    # transformers>=5, PretrainedConfig.__init__ resets the instance
+    # __dict__ when DeepseekV2Config calls super().__init__(), wiping the
+    # attributes DeepseekV2Config set beforehand -- so any attribute missing
+    # from config.json raises AttributeError during model construction.
+    # __init__ below re-asserts these defaults *after* super() runs, and
+    # __getattr__ serves them as a fallback, so no such error can recur.
+    _DEFAULTS = {
+        # DeepseekV2Config architecture params
+        "vocab_size": 102400,
+        "hidden_size": 4096,
+        "intermediate_size": 11008,
+        "moe_intermediate_size": 1407,
+        "num_hidden_layers": 30,
+        "num_attention_heads": 32,
+        "num_key_value_heads": 32,
+        "n_shared_experts": None,
+        "n_routed_experts": None,
+        "ep_size": 1,
+        "routed_scaling_factor": 1.0,
+        "kv_lora_rank": 512,
+        "q_lora_rank": 1536,
+        "qk_rope_head_dim": 64,
+        "v_head_dim": 128,
+        "qk_nope_head_dim": 128,
+        "topk_method": "gready",
+        "n_group": None,
+        "topk_group": None,
+        "num_experts_per_tok": None,
+        "moe_layer_freq": 1,
+        "first_k_dense_replace": 0,
+        "norm_topk_prob": False,
+        "scoring_func": "softmax",
+        "aux_loss_alpha": 0.001,
+        "seq_aux": True,
+        "hidden_act": "silu",
+        "max_position_embeddings": 2048,
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-6,
+        "use_cache": True,
+        "pad_token_id": 0,
+        "bos_token_id": 1,
+        "eos_token_id": 2,
+        "pretraining_tp": 1,
+        "tie_word_embeddings": False,
+        "rope_theta": 10000.0,
+        "rope_scaling": None,
+        "attention_bias": False,
+        "attention_dropout": 0.0,
+        "use_mla": True,
+        # transformers 5.x DeepseekV2Config additions.
+        # NOTE: "head_dim" and "rope_parameters" are deliberately NOT here:
+        # downstream code resolves them via getattr(config, key, fallback),
+        # so serving None would defeat the fallback. head_dim is computed
+        # in __init__ below instead.
+        "mlp_bias": False,
+        # PretrainedConfig forward-pass flags
+        "is_encoder_decoder": False,
+        "output_hidden_states": False,
+        "output_attentions": False,
+        "return_dict": True,
+        "use_return_dict": True,
+        "chunk_size_feed_forward": 0,
+        "problem_type": None,
+        "num_labels": 2,
+    }
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        # Re-assert defaults that PretrainedConfig.__init__ may have wiped.
+        for key, value in type(self)._DEFAULTS.items():
+            if key not in self.__dict__:
+                self.__dict__[key] = value
+        # head_dim: transformers code does
+        # getattr(config, "head_dim", hidden_size // num_attention_heads),
+        # so resolve it the same way when it was not provided.
+        if self.__dict__.get("head_dim") is None:
+            hidden = self.__dict__.get("hidden_size", 4096)
+            heads = self.__dict__.get("num_attention_heads", 32) or 32
+            self.__dict__["head_dim"] = hidden // heads
+
+    def __getattr__(self, name):
+        defaults = type(self)._DEFAULTS
+        if name in defaults:
+            return defaults[name]
+        raise AttributeError(
+            f"'{type(self).__name__}' object has no attribute '{name}'"
+        )
+
 class UnlimitedSVGModel(DeepseekV2Model):
     config_class = UnlimitedSVGConfig
 
