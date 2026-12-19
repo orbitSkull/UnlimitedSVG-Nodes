@@ -304,6 +304,7 @@ class UnlimitedSVGConfig(DeepseekV2Config):
     attention_dropout = 0.0
     bos_token_id = 1
     eos_token_id = 2
+    attention_bias = False
 
 class UnlimitedSVGModel(DeepseekV2Model):
     config_class = UnlimitedSVGConfig
