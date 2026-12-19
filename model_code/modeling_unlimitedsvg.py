@@ -305,6 +305,7 @@ class UnlimitedSVGConfig(DeepseekV2Config):
     bos_token_id = 1
     eos_token_id = 2
     attention_bias = False
+    hidden_act = "silu"
 
 class UnlimitedSVGModel(DeepseekV2Model):
     config_class = UnlimitedSVGConfig
