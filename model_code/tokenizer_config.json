@@ -1,0 +1,9 @@
+{"add_bos_token": true,
+  "add_eos_token": false,
+  "add_prefix_space": null,
+  "added_tokens_decoder": {},
+  "bos_token": "<｜begin▁of▁sentence｜>",
+  "eos_token": "<｜end▁of▁sentence｜>",
+  "pad_token": "<｜▁pad▁｜>",
+  "unk_token": "<｜▁unk▁｜>",
+  "chat_template": null}

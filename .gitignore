@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.svn
+.DS_Store
+*.log
+
+# Large model artifacts - do not commit
+*.safetensors
+model_code/tokenizer.json

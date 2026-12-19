@@ -1,0 +1,18 @@
+# Unlimited SVG ComfyUI Nodes - requirements
+# Baidu Unlimited-SVG (Essid/Unlimited-SVG-FP8) inference stack
+
+torch
+torchao==0.18.0
+transformers==4.46.3
+tokenizers==0.20.3
+accelerate==1.16.0
+safetensors==0.8.0
+huggingface-hub==0.36.0
+Pillow==12.3.0
+einops==0.8.2
+addict==2.4.0
+easydict==1.14
+requests==2.34.2
+defusedxml
+resvg_py
+numpy
