@@ -2,7 +2,7 @@
 # Baidu Unlimited-SVG (Essid/Unlimited-SVG-FP8) inference stack
 
 torch
-torchao==0.18.0
+torchao==0.16.0
 transformers==4.46.3
 tokenizers==0.20.3
 accelerate==1.16.0

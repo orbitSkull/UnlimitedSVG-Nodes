@@ -195,7 +195,20 @@ def load_unlimited_svg(
     import experiment  # noqa: PLC0415 - bundled in model_code/
 
     if quantization == "fp8":
-        model, _ = experiment.load_fp8_weights(model, checkpoint)
+        try:
+            model, _ = experiment.load_fp8_weights(model, checkpoint)
+        except ModuleNotFoundError as exc:
+            if (exc.name or "").split(".")[0] == "torchao":
+                raise RuntimeError(
+                    "torchao is required to load the FP8 checkpoint but is not "
+                    "installed in this Python environment. Install it with "
+                    "`python -m pip install torchao==0.16.0` (for ComfyUI "
+                    "embedded builds: `python_embeded\\python.exe -m pip "
+                    "install torchao==0.16.0`), or run "
+                    "`python startup.py --install-deps` from the "
+                    "UnlimitedSVG-Nodes folder using ComfyUI's python."
+                ) from exc
+            raise
     else:
         from safetensors import safe_open  # noqa: PLC0415
         from accelerate.utils import set_module_tensor_to_device  # noqa: PLC0415
@@ -208,7 +221,16 @@ def load_unlimited_svg(
                 )
 
         if quantization in ("nvfp4", "nvfp4-weight-only"):
-            from torchao.quantization import quantize_  # noqa: PLC0415
+            try:
+                from torchao.quantization import quantize_  # noqa: PLC0415
+            except ModuleNotFoundError as exc:
+                raise RuntimeError(
+                    "torchao is required for NVFP4 quantization but is not "
+                    "installed in this Python environment. Install it with "
+                    "`python -m pip install torchao==0.16.0` (for ComfyUI "
+                    "embedded builds: `python_embeded\\python.exe -m pip "
+                    "install torchao==0.16.0`)."
+                ) from exc
 
             recipe = experiment.quantization_config(quantization)
             for name in list(model.state_dict().keys()):
