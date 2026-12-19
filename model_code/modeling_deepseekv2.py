@@ -56,7 +56,12 @@ from transformers.utils import (
     logging,
     replace_return_docstrings,
 )
-from transformers.utils.import_utils import is_torch_fx_available
+try:
+    from transformers.utils.import_utils import is_torch_fx_available  # type: ignore
+except ImportError:  # transformers version does not expose this name
+
+    def is_torch_fx_available():
+        return False
 
 from .configuration_deepseek_v2 import DeepseekV2Config
 
