@@ -257,6 +257,8 @@ def convert_to_svg(
     base_size: int,
     image_size: int,
     crop_mode: bool,
+    top_p: float = 1.0,
+    top_k: int = -1,
 ) -> tuple:
     exp = wrapper.experiment
     model = wrapper.model
@@ -287,6 +289,8 @@ def convert_to_svg(
                 kwargs.update(
                     max_new_tokens=int(max_tokens),
                     do_sample=False,
+                    top_p=top_p,
+                    top_k=top_k,
                     no_repeat_ngram_size=0,
                     repetition_penalty=1,
                 )
@@ -434,19 +438,22 @@ class UnlimitedSVGImg2SVG:
                 "base_size": ("INT", {"default": 2048, "min": 512, "max": 4096, "step": 512}),
                 "image_size": ("INT", {"default": 2048, "min": 512, "max": 4096, "step": 512}),
                 "crop_mode": ("BOOLEAN", {"default": False}),
+                "top_p": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "top_k": ("INT", {"default": -1, "min": -1, "max": 100, "step": 1}),
             },
             "optional": {
                 "mask": ("MASK",),
             },
         }
 
-    def convert(self, image, model, max_tokens, vision_chunk, base_size, image_size, crop_mode, mask=None):
+    def convert(self, image, model, max_tokens, vision_chunk, base_size, image_size, crop_mode, top_p, top_k, mask=None):
         image_pil = tensor_to_pil(image)
         if mask is not None:
             image_pil = apply_mask(image_pil, mask_to_pil(mask))
 
         svg, tokens, seconds = convert_to_svg(
-            model, image_pil, max_tokens, vision_chunk, base_size, image_size, crop_mode
+            model, image_pil, max_tokens, vision_chunk, base_size, image_size, crop_mode,
+            top_p=top_p, top_k=top_k,
         )
         preview = render_svg_preview(svg)
         preview_tensor = pil_to_rgb_tensor(preview)
