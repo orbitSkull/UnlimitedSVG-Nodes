@@ -300,6 +300,7 @@ class NoEOSTextStreamer(TextStreamer):
 
 class UnlimitedSVGConfig(DeepseekV2Config):
     model_type = "unlimited_svg"
+    pad_token_id = 0
 
 class UnlimitedSVGModel(DeepseekV2Model):
     config_class = UnlimitedSVGConfig
